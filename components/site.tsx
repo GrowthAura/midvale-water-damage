@@ -129,29 +129,98 @@ export function PhotoHero({
 /* ---------- header (10X FIX C-O3: mobile had no nav menu — .main-nav was
    display:none <=900px with no hamburger; mobile users could only navigate
    via footer links. Menu button 46px, Escape closes, aria-expanded.)
-   2026-11-16 (owner): nav is Home + Services menu (6 important services)
-   + Areas (homepage #areas section). The other 10 services live in the
-   footer; the guide page is body-linked, so it needs no nav link. ---------- */
-const MENU_SERVICES = [
-  "emergency-water-extraction",
-  "water-damage-repair",
-  "basement-flooding-cleanup",
-  "burst-pipe-water-damage",
-  "sewage-backup-cleanup",
-  "mold-remediation",
+   2026-12-13 (owner docx structure plan): nav is Home + Services (all
+   16, doc order) + Resources (3 resources + emergency-contacts guide)
+   + Areas (Cottonwood Heights + South Salt Lake) + Contact + About.
+   One dropdown open at a time; Escape/outside-click/navigation close. */
+// Owner docx 2026-12-13 structure plan menu: Services = all 16 services
+// in doc order with doc labels; Resources = 3 resource pages + the
+// emergency-contacts guide; Areas = Cottonwood Heights + South Salt
+// Lake only (structure-plan line overrides the site-fix line).
+const MENU_SERVICES: { label: string; href: string }[] = [
+  { label: "Emergency Water Extraction", href: "/emergency-water-extraction" },
+  { label: "Burst Pipe", href: "/burst-pipe-water-damage" },
+  { label: "Basement Flooding", href: "/basement-flooding-cleanup" },
+  { label: "Window Well Flooding", href: "/window-well-flooding" },
+  { label: "Sewage Backup", href: "/sewage-backup-cleanup" },
+  { label: "Ceiling Leaks", href: "/ceiling-water-damage" },
+  { label: "Water Heater & Appliance", href: "/water-heater-leak-cleanup" },
+  { label: "Swamp Cooler Leaks", href: "/swamp-cooler-leak-water-damage" },
+  { label: "Crawl Space", href: "/crawl-space-water-damage" },
+  { label: "Hardwood & Cabinets", href: "/hardwood-floor-cabinet-drying" },
+  { label: "Storm & Flood", href: "/storm-flood-damage" },
+  { label: "Mold Remediation", href: "/mold-remediation" },
+  { label: "Leak Detection & Moisture Mapping", href: "/water-leak-detection" },
+  { label: "Water Damage Repair", href: "/water-damage-repair" },
+  { label: "Condo & Apartment", href: "/condo-apartment-water-damage" },
+  { label: "Commercial", href: "/commercial-water-damage" },
 ];
+
+const MENU_RESOURCES: { label: string; href: string }[] = [
+  { label: "Frozen Pipes", href: "/resources/frozen-pipes-midvale" },
+  { label: "Winterize Swamp Cooler", href: "/resources/winterize-swamp-cooler-utah" },
+  { label: "Upstairs Unit Leak Who Pays", href: "/resources/upstairs-unit-leak-who-pays-utah" },
+  { label: "Water & Sewer Emergency Contacts", href: "/midvale-water-sewer-emergency-contacts" },
+];
+
+const MENU_AREAS: { label: string; href: string }[] = [
+  { label: "Cottonwood Heights", href: "/locations/cottonwood-heights-ut" },
+  { label: "South Salt Lake", href: "/locations/south-salt-lake-ut" },
+];
+
+type DropId = "services" | "resources" | "areas";
+
+function NavDrop({
+  id,
+  label,
+  items,
+  open,
+  onToggle,
+  onNavigate,
+}: {
+  id: DropId;
+  label: string;
+  items: { label: string; href: string }[];
+  open: boolean;
+  onToggle: (id: DropId) => void;
+  onNavigate: () => void;
+}) {
+  return (
+    <div className="nav-drop">
+      <button
+        type="button"
+        className="nav-drop-btn"
+        aria-expanded={open}
+        aria-haspopup="true"
+        onClick={() => onToggle(id)}
+      >
+        {label} <span aria-hidden="true" className="nav-caret">▾</span>
+      </button>
+      <ul className={`nav-drop-list${open ? " open" : ""}`}>
+        {items.map((it) => (
+          <li key={it.href}>
+            <Link href={it.href} onClick={onNavigate}>
+              {it.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [servicesOpen, setServicesOpen] = useState(false);
+  // One dropdown open at a time (2026-12-13 three-dropdown menu).
+  const [openDrop, setOpenDrop] = useState<DropId | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
-  const dropRef = useRef<HTMLDivElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const menuScrollY = useRef(0);
   const pathname = usePathname();
-  // Close the menu and the Services dropdown on navigation.
+  // Close the menu and any dropdown on navigation.
   useEffect(() => {
     setMenuOpen(false);
-    setServicesOpen(false);
+    setOpenDrop(null);
   }, [pathname]);
   // Restore the pre-menu scroll position — ONLY on an explicit close
   // (Escape / menu-button toggle), never on navigation: a menu-link click
@@ -168,7 +237,7 @@ export function Header() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setMenuOpen(false);
-        setServicesOpen(false);
+        setOpenDrop(null);
         restoreMenuScroll();
         menuBtnRef.current?.focus();
       }
@@ -176,17 +245,17 @@ export function Header() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [menuOpen]);
-  // Services dropdown: Escape closes it (desktop, menu closed); a click
-  // outside the dropdown closes it. A service-link click navigates, which
-  // closes it via the pathname effect above.
+  // Dropdowns: Escape closes the open one (desktop, menu closed); a
+  // click outside the nav closes it. A dropdown-link click navigates,
+  // which closes everything via the pathname effect above.
   useEffect(() => {
-    if (!servicesOpen) return;
+    if (!openDrop) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setServicesOpen(false);
+      if (e.key === "Escape") setOpenDrop(null);
     };
     const onDown = (e: MouseEvent) => {
-      if (dropRef.current && !dropRef.current.contains(e.target as Node)) {
-        setServicesOpen(false);
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDrop(null);
       }
     };
     document.addEventListener("keydown", onKey);
@@ -195,7 +264,7 @@ export function Header() {
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
     };
-  }, [servicesOpen]);
+  }, [openDrop]);
   // P3-3 scroll lock while the mobile menu is open (2026-11-12): body
   // position:fixed + overflow:hidden (overflow:hidden alone does NOT lock
   // scroll in Chromium). Scroll position is captured here and restored
@@ -243,52 +312,46 @@ export function Header() {
             <span className="brand-city">Midvale, UT</span>
           </span>
         </a>
-        <nav id="main-nav" className={`main-nav${menuOpen ? " open" : ""}`} aria-label="Main">
+        <nav id="main-nav" ref={navRef} className={`main-nav${menuOpen ? " open" : ""}`} aria-label="Main">
           <a href={`${ASSET_PREFIX}/`} onClick={() => setMenuOpen(false)}>
             Home
           </a>
-          <div className="nav-drop" ref={dropRef}>
-            <button
-              type="button"
-              className="nav-drop-btn"
-              aria-expanded={servicesOpen}
-              aria-haspopup="true"
-              onClick={() => setServicesOpen((v) => !v)}
-            >
-              Services <span aria-hidden="true" className="nav-caret">▾</span>
-            </button>
-            <ul className={`nav-drop-list${servicesOpen ? " open" : ""}`}>
-              {MENU_SERVICES.map((slug) => {
-                const s = SERVICES.find((x) => x.slug === slug)!;
-                return (
-                  <li key={slug}>
-                    <Link
-                      href={`/${slug}`}
-                      onClick={() => {
-                        setMenuOpen(false);
-                        setServicesOpen(false);
-                      }}
-                    >
-                      {s.anchor}
-                    </Link>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
-          {/* Areas = the homepage "Nearby Cities We Serve" section (#areas,
-              same target the location-page breadcrumbs already use).
-              Plain <a> like the other home links (P3-1, see brand above):
-              a Link to /#areas fetches the root flight payload from
-              inner pages and 404s the same way. html has
-              scroll-behavior: smooth, so the native hash jump still
-              smooth-scrolls. */}
-          <a href={`${ASSET_PREFIX}/#areas`} onClick={() => setMenuOpen(false)}>
-            Areas
-          </a>
+          <NavDrop
+            id="services"
+            label="Services"
+            items={MENU_SERVICES}
+            open={openDrop === "services"}
+            onToggle={(id) => setOpenDrop((v) => (v === id ? null : id))}
+            onNavigate={() => {
+              setMenuOpen(false);
+              setOpenDrop(null);
+            }}
+          />
+          <NavDrop
+            id="resources"
+            label="Resources"
+            items={MENU_RESOURCES}
+            open={openDrop === "resources"}
+            onToggle={(id) => setOpenDrop((v) => (v === id ? null : id))}
+            onNavigate={() => {
+              setMenuOpen(false);
+              setOpenDrop(null);
+            }}
+          />
+          <NavDrop
+            id="areas"
+            label="Areas"
+            items={MENU_AREAS}
+            open={openDrop === "areas"}
+            onToggle={(id) => setOpenDrop((v) => (v === id ? null : id))}
+            onNavigate={() => {
+              setMenuOpen(false);
+              setOpenDrop(null);
+            }}
+          />
           {/* Contact/About are inner routes — Next Link is fine (only home
               links must be plain <a> per the P3-1 rule). Order: Home |
-              Services | Areas | Contact Us | About Us | phone. */}
+              Services | Resources | Areas | Contact Us | About Us | phone. */}
           <Link href="/contact" onClick={() => setMenuOpen(false)}>
             Contact Us
           </Link>
@@ -323,9 +386,9 @@ export function Header() {
 /* ---------- footer: multi-column (2026-11-17, owner: like all the other
    sites — columns, not rows). Map on top, then a 6-column grid: brand
    (drop mark, name, tagline, big copper Call button) | Services (the 10
-   footer services) | Areas (3 cities) | Company (About, Contact) |
-   Resources (5 blogs) | Legal (Privacy, Terms, Disclaimer). Same links
-   as the slim footer — none added, none removed. Base bar verbatim. ---------- */
+   footer services) | Areas (2 cities since 2026-12-13) | Company
+   (About, Contact) | Resources (3 blogs since the 2026-12-13 merges)
+   | Legal (Privacy, Terms, Disclaimer). Base bar verbatim. ---------- */
 const FOOTER_SERVICES = [
   "window-well-flooding",
   "water-heater-leak-cleanup",
@@ -343,8 +406,6 @@ const FOOTER_BLOGS = [
   { href: "/resources/frozen-pipes-midvale", label: "Frozen Pipes in Midvale" },
   { href: "/resources/winterize-swamp-cooler-utah", label: "Swamp Cooler Winterizing Checklist" },
   { href: "/resources/upstairs-unit-leak-who-pays-utah", label: "Upstairs Leak: Who Pays?" },
-  { href: "/resources/can-mold-grow-in-utah", label: "Can Mold Grow in Utah?" },
-  { href: "/resources/basement-flooding-spring-snowmelt-utah", label: "Basement Flooding & Spring Snowmelt" },
 ];
 
 export function Footer({ showMap }: { showMap: boolean }) {

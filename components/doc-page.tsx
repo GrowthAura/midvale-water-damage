@@ -51,6 +51,10 @@ export type DocPageData = {
   intro: string;
   trustChips: string[] | null;
   hasButtonsLine: boolean;
+  // 2026-12-13 owner docx: per-page Service schema name/serviceType from
+  // the doc's JSON-LD reference (18 rewrite pages). Absent elsewhere.
+  serviceName?: string;
+  serviceType?: string;
   blocks: DocBlock[];
   faqs: DocFaq[];
   counts: {
@@ -223,8 +227,10 @@ export default function DocPage({
           "@context": "https://schema.org",
           "@type": "Service",
           "@id": url + "#service",
-          name: page.h1,
-          serviceType: page.h1,
+          // 2026-12-13: doc-supplied Service name/serviceType when the
+          // page data carries them; H1 fallback otherwise.
+          name: page.serviceName ?? page.h1,
+          serviceType: page.serviceType ?? page.h1,
           description: page.intro,
           image: { "@id": url + "#hero-image" },
           url,
@@ -250,12 +256,9 @@ export default function DocPage({
             "@context": "https://schema.org",
             "@type": "Service",
             "@id": url + "#service",
-            name: page.h1,
-            // SEO FIX 1 2026-11-13 (P3-2): location serviceType was the
-            // generic "Water Damage Restoration"; the page H1 is the
-            // truthful, page-specific service name — same pattern as the
-            // 16 service pages (serviceType: page.h1).
-            serviceType: page.h1,
+            name: page.serviceName ?? page.h1,
+            // 2026-12-13: doc-supplied serviceType (see service branch).
+            serviceType: page.serviceType ?? page.h1,
             description: page.intro,
             image: { "@id": url + "#hero-image" },
             url,
@@ -278,6 +281,23 @@ export default function DocPage({
           }
         : null;
 
+  // 2026-12-13 owner docx: resource pages carry an Article node
+  // (headline = H1 verbatim, publisher = the business) alongside the
+  // WebPage node — the doc's schema pattern for the 3 resources.
+  const articleLd = page.route.startsWith("/resources/")
+    ? {
+        "@context": "https://schema.org",
+        "@type": "Article",
+        "@id": url + "#article",
+        headline: page.h1,
+        description: page.metaDescription,
+        url,
+        image: { "@id": url + "#hero-image" },
+        publisher: { "@id": BUSINESS_ID },
+        mainEntityOfPage: { "@id": url },
+        inLanguage: "en-US",
+      }
+    : null;
   const heroImageLd = heroImageObject(page.route, hero);
   const howToLd = howToFromBlocks(page);
   // C-1 (Cycle 1): WebPage mainEntity — pure @id refs to the page's
@@ -286,6 +306,7 @@ export default function DocPage({
   const webPageMainEntityIds: string[] = [];
   if (page.faqs.length > 0) webPageMainEntityIds.push(url + "#faq");
   if (serviceLd) webPageMainEntityIds.push(url + "#service");
+  if (articleLd) webPageMainEntityIds.push(url + "#article");
   for (const h of howToLd) webPageMainEntityIds.push(h["@id"]);
   // C-2 (Cycle 1): AboutPage / ContactPage subtypes by route.
   const webPageType =
@@ -506,6 +527,7 @@ export default function DocPage({
   return (
     <>
       {serviceLd ? <JsonLd data={serviceLd} /> : null}
+      {articleLd ? <JsonLd data={articleLd} /> : null}
       <JsonLd data={breadcrumbLd} />
       {faqLd ? <JsonLd data={faqLd} /> : null}
       <JsonLd data={webPageLdData} />

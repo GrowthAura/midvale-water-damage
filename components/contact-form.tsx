@@ -1,40 +1,73 @@
-// Contact request form (P2-3 fix 2026-11-12, his word 21:35 PKT).
-// Fields + labels EXACTLY from the Contact tab (Tab 3, "Request Form
-// Fields" list); submit button text verbatim "[Send My Request]".
-// Template chrome around the verbatim content — the form's own words are
-// excluded from the content word-diff (it lives in <section className
-// ="contact-form">, stripped by the verifier before counting).
-// Pages is static so the form cannot submit: the honest notice says so up
-// front, and submit shows the call-first message instead of pretending to
-// send. The tab itself says "calling is faster than the form".
+// Contact request form (P2-3 fix 2026-11-12; FormSubmit wiring
+// 2026-12-13 per owner docx Edit 1: the "does not send on this preview
+// site" note is gone and the form actually sends).
+// Fields + labels EXACTLY from the Contact tab ("Request Form Fields"
+// list); submit button text verbatim "[Send My Request]".
+// Delivery: FormSubmit to the owner's email. ACTIVATION (owner step
+// after deploy): FormSubmit requires one live submit + clicking the
+// "Activate Form" email before messages deliver; until then the AJAX
+// endpoint answers with an error and the form honestly tells the
+// visitor to call instead of pretending to send.
+// No-JS fallback: the plain form POSTs to FormSubmit directly.
 "use client";
 
 import { useState } from "react";
 import { SITE } from "@/lib/content";
 import { TEL_HREF } from "@/components/site";
 
+const FORMSUBMIT_EMAIL = "noorullahchhachher3@gmail.com";
+
 export default function ContactForm() {
-  const [sent, setSent] = useState(false);
+  const [state, setState] = useState<"idle" | "sending" | "sent" | "error">(
+    "idle",
+  );
+
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = e.currentTarget;
+    const data = new FormData(form);
+    setState("sending");
+    try {
+      const res = await fetch(
+        `https://formsubmit.co/ajax/${FORMSUBMIT_EMAIL}`,
+        {
+          method: "POST",
+          headers: { Accept: "application/json" },
+          body: data,
+        },
+      );
+      const json = (await res.json().catch(() => null)) as {
+        success?: string | boolean;
+      } | null;
+      if (res.ok && (json?.success === "true" || json?.success === true)) {
+        setState("sent");
+      } else {
+        setState("error");
+      }
+    } catch {
+      setState("error");
+    }
+  }
+
   return (
     <section className="contact-form" aria-label="Request form">
-      <p className="form-notice">
-        Note: this form does not send on this preview site. For the fastest
-        help, please call <a href={TEL_HREF}>{SITE.phoneDisplay}</a>, calling
-        is faster than the form.
-      </p>
-      {sent ? (
+      {state === "sent" ? (
         <p className="form-sent">
-          Thanks, this preview form doesn&apos;t send. Please call{" "}
-          <a href={TEL_HREF}>{SITE.phoneDisplay}</a> and a crew will be
-          dispatched right away.
+          Thanks, your request was sent. We will call you back. For the
+          fastest help, call <a href={TEL_HREF}>{SITE.phoneDisplay}</a>{" "}
+          any hour.
         </p>
       ) : (
         <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            setSent(true);
-          }}
+          action={`https://formsubmit.co/${FORMSUBMIT_EMAIL}`}
+          method="POST"
+          onSubmit={handleSubmit}
         >
+          <input
+            type="hidden"
+            name="_subject"
+            value="Midvale water damage request"
+          />
           <p>
             <label htmlFor="cf-name">Name</label>
             <input id="cf-name" name="name" type="text" autoComplete="name" required />
@@ -69,7 +102,18 @@ export default function ContactForm() {
             <label htmlFor="cf-best-time">Best time to call</label>
             <input id="cf-best-time" name="best-time" type="text" />
           </p>
-          <button type="submit" className="btn btn-help">
+          {state === "error" ? (
+            <p className="form-error" role="alert">
+              The form could not send just now. Please call{" "}
+              <a href={TEL_HREF}>{SITE.phoneDisplay}</a> and a crew will be
+              dispatched right away.
+            </p>
+          ) : null}
+          <button
+            type="submit"
+            className="btn btn-help"
+            disabled={state === "sending"}
+          >
             [Send My Request]
           </button>
         </form>

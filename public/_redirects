@@ -1,0 +1,10 @@
+# 2026-12-13 owner content update: 2 merged resources + 1 removed
+# location page. Both slash and no-slash forms, single hop, 301.
+# Cloudflare Pages reads this file from the deploy root; the old pages
+# are deleted from the build so no static file competes with a rule.
+/resources/basement-flooding-spring-snowmelt-utah /basement-flooding-cleanup 301
+/resources/basement-flooding-spring-snowmelt-utah/ /basement-flooding-cleanup 301
+/resources/can-mold-grow-in-utah /mold-remediation 301
+/resources/can-mold-grow-in-utah/ /mold-remediation 301
+/locations/magna-ut / 301
+/locations/magna-ut/ / 301

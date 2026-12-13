@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { splitAnnotated, LinkParts } from "@/lib/links";
-import { SITE, HERO, SERVICES, NEIGHBORHOODS, WHY_HOMES, PROCESS, CATEGORY_TABLE, COSTS, LOCATIONS, FAQ, HERO_IMAGE, CARD_IMAGE } from "@/lib/content";
+import { SITE, HERO, SERVICES, NEIGHBORHOODS, WHY_HOMES, PROCESS, LOCATIONS, FAQ, HERO_IMAGE, CARD_IMAGE } from "@/lib/content";
 import { BUSINESS_ID, WEBSITE_ID, heroImageObject, webPageLd, cardImageObjects } from "@/lib/schema";
 import { HeroButtons, Reveal, JsonLd, TEL_HREF, PhotoHero } from "@/components/site";
 import { CardImage } from "@/components/panels";
@@ -30,13 +30,29 @@ const localBusiness = {
   // (https://www.google.com/maps?q=Midvale%2C%20UT%2084047&output=embed),
   // same query in canonical form.
   hasMap: "https://www.google.com/maps?q=Midvale,+UT+84047",
+  // Service-area business: city/state/ZIP only, NO street address
+  // (owner docx 2026-12-13 schema; removed city out per structure plan).
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: "Midvale",
+    addressRegion: "UT",
+    postalCode: "84047",
+    addressCountry: "US",
+  },
   areaServed: [
     { "@type": "City", name: "Midvale", address: { "@type": "PostalAddress", addressRegion: "UT", postalCode: "84047" } },
     { "@type": "City", name: "Cottonwood Heights", address: { "@type": "PostalAddress", addressRegion: "UT", postalCode: "84121" } },
     { "@type": "City", name: "South Salt Lake", address: { "@type": "PostalAddress", addressRegion: "UT", postalCode: "84115" } },
-    { "@type": "City", name: "Magna", address: { "@type": "PostalAddress", addressRegion: "UT", postalCode: "84044" } },
   ],
   openingHours: "Mo-Su 00:00-24:00",
+  knowsAbout: [
+    "water damage restoration",
+    "flood cleanup",
+    "water extraction",
+    "basement flooding",
+    "sewage backup cleanup",
+    "mold remediation",
+  ],
 };
 
 const faqPage = {
@@ -77,15 +93,16 @@ const homeWebPage = webPageLd(
 const homeHeroImage = heroImageObject("/", HERO_IMAGE.home);
 
 // C-3 (Cycle 1): one ImageObject per homepage card image (16 service
-// cards + 3 location cards, render order) — caption = alt verbatim,
-// contentUrl = absolute single-prefix URL. 19 blocks.
+// cards + 2 location cards since the 2026-12-13 area removal, render
+// order) — caption = alt verbatim, contentUrl = absolute single-prefix
+// URL. 18 blocks.
 const homeCardImages = cardImageObjects();
 
 const homeHowTo = {
   "@context": "https://schema.org",
   "@type": "HowTo",
   "@id": SITE.base + "/#howto-0",
-  name: "How Our Water Mitigation Midvale 84047 Process Works",
+  name: "Flood Cleanup and Water Mitigation in Midvale: How It Works",
   step: PROCESS.map((p) => ({
     "@type": "HowToStep",
     name: p.lead,
@@ -217,9 +234,12 @@ export default function HomePage() {
       <section className="section">
         <div className="wrap">
           <Reveal>
-            <h2>How Our Water Mitigation Midvale 84047 Process Works</h2>
+            <h2>Flood Cleanup and Water Mitigation in Midvale: How It Works</h2>
             <p>
               Every job follows the same order, built on IICRC S500 water drying steps, so nothing is missed and your insurer gets a clear record.
+            </p>
+            <p>
+              Water mitigation means stopping the damage from spreading: shutting off the water, pulling it out and drying the structure. Restoration is the repair that comes after. In Midvale we do both, in this order:
             </p>
           </Reveal>
           {/* C-5 (Cycle 1): the homepage HowTo's fragment @id (#howto-0)
@@ -233,70 +253,37 @@ export default function HomePage() {
             ))}
           </ol>
           <p style={{ marginTop: 24 }}>
-            From the first phone call to the final walk-through, water mitigation Midvale 84047 homeowners receive is documented with dated photos and daily moisture readings.
+            Every step is documented with dated photos and daily moisture readings.
           </p>
         </div>
       </section>
 
-      {/* 7 — Water categories + table (P3-2 fix 2026-11-12: doc order is
-          H2 -> table -> "Clean water turns into gray water..." paragraph;
-          the paragraph used to render BEFORE the table — swapped back). */}
+      {/* 7 — Water categories as bullets (owner docx 2026-12-13 Edit 6:
+          table removed, same H2, doc bullets verbatim). */}
       <section className="section alt">
         <div className="wrap">
           <Reveal>
             <h2>Clean, Gray or Sewage Water: Why the Category Matters</h2>
-          </Reveal>
-          <div className="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  {CATEGORY_TABLE.headers.map((h) => (
-                    <th key={h}>{h}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {CATEGORY_TABLE.rows.map((row) => (
-                  <tr key={row[0]}>
-                    {row.map((cell, i) => (
-                      <td key={i}>{cell}</td>
-                    ))}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <p>
-            Clean water turns into gray water in about 48 hours as bacteria grow, so speed changes the whole job.
-          </p>
-        </div>
-      </section>
-
-      {/* 8 — Cost */}
-      <section className="section">
-        <div className="wrap">
-          <Reveal>
-            <h2>What Water Damage Restoration Midvale UT Jobs Usually Cost</h2>
-            <p>Every home is different, but these general ranges give you a starting point:</p>
             <ul>
-              {COSTS.map((c) => (
-                <li key={c}>{c}</li>
-              ))}
+              <li>Category 1 (clean): a burst supply line, water heater or fridge line. Carpet and pad can often be dried in place if work starts fast.</li>
+              <li>Category 2 (gray): washer, dishwasher or a toilet overflow without waste. Pad usually comes out, and surfaces are cleaned and treated.</li>
+              <li>Category 3 (black): sewer backup, storm runoff, river or canal water. Porous materials come out, then full disinfection and air cleaning.</li>
             </ul>
             <p>
-              The final cost depends on the square footage, the water category, how long the water sat and what has to be rebuilt. When insurance covers the loss, you usually pay only your deductible.
+              Clean water can turn into gray water in about 48 hours as bacteria grow, so speed changes the whole job.
             </p>
           </Reveal>
         </div>
       </section>
 
-      {/* 9 — Insurance help */}
-      <section className="section alt">
+      {/* 9 — Insurance help (plain band since the 2026-12-13 cost-section
+          removal flipped the alternation from here down) */}
+      <section className="section">
         <div className="wrap">
           <Reveal>
             <h2>Insurance Help for Midvale Homeowners, Renters and HOAs</h2>
             <p>
-              Most Utah homeowners policies cover sudden water damage, like a burst pipe or a failed water heater. Gradual leaks, groundwater seepage and surface flooding are often excluded, and sewer backups usually need a separate backup endorsement. Condo owners deal with both an HOA master policy and their own HO-6, and renters rely on a renters policy for belongings.
+              Most Utah homeowners policies cover sudden water damage, like a burst pipe or a failed water heater. Gradual leaks, groundwater seepage and surface flooding are often excluded, and sewer backups usually need a separate backup endorsement. Condo owners deal with both an HOA master policy and their own HO-6, and renters rely on a renters policy for belongings. When the loss is covered, your share is usually your deductible.
             </p>
             <p>
               {/* LINKFIX 2026-11-13: annotation → real link. The Condo
@@ -316,7 +303,7 @@ export default function HomePage() {
       </section>
 
       {/* 10 — First 30 minutes */}
-      <section className="section">
+      <section className="section alt">
         <div className="wrap">
           <Reveal>
             <h2>What to Do in the First 30 Minutes</h2>
@@ -346,8 +333,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 11 — Nearby cities: 3 area cards */}
-      <section className="section alt" id="areas">
+      {/* 11 — Nearby cities: 2 area cards (area removed 2026-12-13) */}
+      <section className="section" id="areas">
         <div className="wrap">
           <Reveal>
             <h2>Nearby Cities We Serve</h2>
@@ -383,7 +370,7 @@ export default function HomePage() {
       </section>
 
       {/* 12 — FAQ */}
-      <section className="section" id="faq">
+      <section className="section alt" id="faq">
         <div className="wrap">
           <Reveal>
             <h2>Water Damage Restoration FAQ for Midvale, UT</h2>
@@ -405,7 +392,7 @@ export default function HomePage() {
           <Reveal>
             <h2>Water Damage Help in Midvale Starts With One Call</h2>
             <p>
-              Water keeps spreading until someone stops it. Whether it is a split pipe in January, a flooded window well in April or a swamp cooler leak in July, water damage Midvale UT families and businesses face gets the same fast, careful response. Call now for water damage restoration Midvale UT residents can reach any hour, and a crew will be dispatched immediately.
+              Water keeps spreading until someone stops it. Whether it is a split pipe in January, a flooded window well in April or a swamp cooler leak in July, water damage Midvale UT families and businesses face gets the same fast, careful response. Call <a href={TEL_HREF}>(385) 337-3560</a> and a crew will be dispatched immediately.
             </p>
             <HeroButtons />
           </Reveal>

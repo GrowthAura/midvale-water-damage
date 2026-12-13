@@ -11,9 +11,7 @@
 export const HERO_CROP_BP: Record<string, { mMax: number; midMax: number | null }> = {
   "about": { mMax: 516, midMax: 735 },
   "basement-flooding-cleanup": { mMax: 575, midMax: 752 },
-  "basement-flooding-spring-snowmelt-utah": { mMax: 509, midMax: 730 },
   "burst-pipe-water-damage": { mMax: 554, midMax: 767 },
-  "can-mold-grow-in-utah": { mMax: 475, midMax: 680 },
   "ceiling-water-damage": { mMax: 554, midMax: 767 },
   "commercial-water-damage": { mMax: 554, midMax: 752 },
   "condo-apartment-water-damage": { mMax: 570, midMax: 767 },
@@ -25,7 +23,6 @@ export const HERO_CROP_BP: Record<string, { mMax: number; midMax: number | null 
   "frozen-pipes-midvale": { mMax: 489, midMax: 714 },
   "hardwood-floor-cabinet-drying": { mMax: 563, midMax: 752 },
   "home": { mMax: 534, midMax: 744 },
-  "magna-ut": { mMax: 554, midMax: 767 },
   "midvale-water-sewer-emergency-contacts": { mMax: 515, midMax: 700 },
   "mold-remediation": { mMax: 542, midMax: 748 },
   "privacy-policy": { mMax: 534, midMax: null },

@@ -18,9 +18,9 @@ export const SITE = {
   phoneDisplay: "(385) 337-3560",
   phoneTel: "+13853373560",
   metaTitle:
-    "Water Damage Restoration Midvale UT | 24/7 Emergency Crew Dispatched Now",
+    "Water Damage Restoration & Flood Cleanup Midvale UT | 24/7",
   metaDescription:
-    "24/7 water damage restoration in Midvale, UT 84047. Extraction, drying, sewage and mold cleanup. Crew dispatched now. Call (385) 337-3560.",
+    "Water in your Midvale home? 24/7 flood cleanup, water removal, drying, sewage and mold cleanup across 84047. A real person answers. Call (385) 337-3560.",
   // LOCAL-ONLY placeholder base. No domain exists in the Doc (OPEN item 1).
   // Export with NEXT_PUBLIC_SITE_URL set to the live base — currently the
   // GitHub Pages URL (https://growthaura.github.io/midvale-water-damage/)
@@ -36,15 +36,15 @@ export const SITE = {
 } as const;
 
 export const HERO = {
-  eyebrow: "WATER DAMAGE RESTORATION \u2022 MIDVALE, UTAH",
+  eyebrow: "WATER DAMAGE RESTORATION & FLOOD CLEANUP \u2022 MIDVALE, UTAH",
   h1: "24/7 Water Damage Restoration in Midvale, UT 84047",
   intro:
-    "Burst pipe, flooded basement or sewage coming up the floor drain? Our water damage restoration Midvale UT crew is dispatched immediately, day or night, to stop the source, pull out standing water and dry your home or business before mold can take hold. From Bingham Junction townhomes to East Midvale ramblers, every job starts with moisture readings and photos your insurance adjuster can use. Call now and help is on the way.",
+    "Need water out of your Midvale home right now? Call (385) 337-3560. Our water damage restoration crew handles flood cleanup, water removal, drying and repairs across Midvale, UT 84047, day or night. Burst pipe, flooded basement or sewage at the floor drain, we stop the source, pull out the water and dry the house before mold can start. From Bingham Junction townhomes to East Midvale ramblers, every job starts with moisture readings and photos your insurance adjuster can use.",
   trust: [
-    "24/7 Emergency Line",
+    "24/7, a real person answers",
     "Local to Midvale 84047",
-    "Clean, Gray & Sewage Water",
-    "Insurance-Ready Photo Logs",
+    "Clean, gray and sewage water",
+    "Photo and moisture logs for insurance",
   ],
 } as const;
 
@@ -188,11 +188,11 @@ export type LeadItem = { lead: string; rest: string };
 export const WHY_HOMES: LeadItem[] = [
   {
     lead: "Older homes:",
-    rest: "about 43% of Midvale homes were built before 1980, and the median home dates to 1986. Original supply lines, galvanized pipe and clay sewer laterals are common.",
+    rest: "many Midvale ramblers and Main Street bungalows still have original supply lines, galvanized pipe and clay sewer laterals.",
   },
   {
     lead: "Stacked living:",
-    rest: "more than half of Midvale homes are rented, and about a third of housing units sit in buildings with 10 or more units. One leak can reach several homes.",
+    rest: "Bingham Junction, Jordan Bluffs and View 72 have many apartments and townhomes, so one leak can reach several units.",
   },
   {
     lead: "Hard water:",
@@ -239,36 +239,6 @@ export const PROCESS: LeadItem[] = [
   },
 ];
 
-// Verbatim 4-row table from doc-raw.json (header + 3 categories).
-export const CATEGORY_TABLE = {
-  headers: ["Water category", "Common Midvale source", "What it means for cleanup"],
-  rows: [
-    [
-      "Category 1 (clean)",
-      "Burst supply line, water heater, fridge line",
-      "Carpet and pad can often be dried in place if work starts fast",
-    ],
-    [
-      "Category 2 (gray)",
-      "Washer, dishwasher, toilet overflow without waste",
-      "Pad usually comes out; surfaces are cleaned and treated",
-    ],
-    [
-      "Category 3 (black)",
-      "Sewer backup, storm runoff, river or canal water",
-      "Porous materials come out; full disinfection and air cleaning",
-    ],
-  ],
-};
-
-export const COSTS: string[] = [
-  "Water extraction and drying for one or two rooms: about $1,000 to $4,500",
-  "Basement flooding cleanup: about $2,500 to $9,000",
-  "Burst pipe cleanup: about $1,500 to $6,500",
-  "Sewage backup cleanup: about $3,000 to $12,000",
-  "Mold remediation for small to mid-sized areas: about $1,500 to $6,000",
-];
-
 export const FIRST_30: string[] = [
   "Shut off the main water valve, or the valve at the fixture that failed.",
   "Turn off power to wet rooms only if you can reach the panel without standing in water.",
@@ -305,14 +275,6 @@ export const LOCATIONS: Location[] = [
     lead: "South Salt Lake, UT 84115:",
     rest: "apartment leaks, sewer backups and warehouse floods.",
   },
-  {
-    slug: "magna-ut",
-    city: "Magna",
-    zip: "84044",
-    anchor: "Water Damage Restoration Magna",
-    lead: "Magna, UT 84044:",
-    rest: "older-home pipe failures, sewer lines and crawl spaces near Main Street.",
-  },
 ];
 
 export const GUIDE = {
@@ -326,6 +288,14 @@ export const GUIDE = {
 };
 
 export const FAQ = [
+  {
+    q: "Do you do flood cleanup in Midvale?",
+    a: "Yes. We remove floodwater from basements, garages and ground floors in Midvale, UT 84047, then dry, clean and disinfect the area. Storm runoff is treated as contaminated water. Call (385) 337-3560 any hour.",
+  },
+  {
+    q: "What is the difference between water mitigation and water damage restoration?",
+    a: "Mitigation stops the damage from growing: water out, wet materials removed, drying set up. Restoration is the repair afterward: drywall, flooring, paint and trim. Most Midvale jobs need both, and we handle both.",
+  },
   {
     q: "How fast can a crew reach my Midvale home?",
     a: "A crew is dispatched immediately after your call, day or night. Travel time depends on where you are in 84047 and traffic on I-15, State Street and 7200 South.",
@@ -374,7 +344,6 @@ export const ALL_ROUTES: string[] = [
   "/water-damage-repair",
   "/locations/cottonwood-heights-ut",
   "/locations/south-salt-lake-ut",
-  "/locations/magna-ut",
   "/midvale-water-sewer-emergency-contacts",
   "/privacy-policy",
   "/terms-of-use",
@@ -382,8 +351,6 @@ export const ALL_ROUTES: string[] = [
   "/resources/frozen-pipes-midvale",
   "/resources/winterize-swamp-cooler-utah",
   "/resources/upstairs-unit-leak-who-pays-utah",
-  "/resources/can-mold-grow-in-utah",
-  "/resources/basement-flooding-spring-snowmelt-utah",
 ];
 
 // HERO + A-to-Z ROUND (2026-11-10): one UNIQUE darkened photographic hero
@@ -415,7 +382,6 @@ export const HERO_IMAGE: Record<string, PageImage> = {
   "midvale-water-sewer-emergency-contacts": { src: "/images/heroes/midvale-water-sewer-emergency-contacts.webp", alt: "Utility crew truck with amber lights beside a sewer manhole on a dark Midvale street" },
   "cottonwood-heights-ut": { src: "/images/heroes/cottonwood-heights-ut.webp", alt: "Bench homes below the snowy Wasatch canyons in Cottonwood Heights, Utah" },
   "south-salt-lake-ut": { src: "/images/heroes/south-salt-lake-ut.webp", alt: "Apartment and warehouse buildings in South Salt Lake, Utah at dusk" },
-  "magna-ut": { src: "/images/heroes/magna-ut.webp", alt: "Older homes on historic Main Street in Magna, Utah at dusk" },
   // REBUILD (2026-11-12): 10 new heroes, fresh for Midvale only — same
   // photographic dark/moody style, metadata stripped, no "AI" word.
   // Keys are route slugs (blogs keyed "resources/<slug>").
@@ -427,8 +393,6 @@ export const HERO_IMAGE: Record<string, PageImage> = {
   "resources/frozen-pipes-midvale": { src: "/images/heroes/frozen-pipes-midvale.webp", alt: "Frozen burst pipe with ice in a dark Midvale crawl space" },
   "resources/winterize-swamp-cooler-utah": { src: "/images/heroes/winterize-swamp-cooler-utah.webp", alt: "Rooftop swamp cooler covered for winter on a snowy Midvale roof" },
   "resources/upstairs-unit-leak-who-pays-utah": { src: "/images/heroes/upstairs-unit-leak-who-pays-utah.webp", alt: "Water dripping from an apartment ceiling into the unit below in Midvale" },
-  "resources/can-mold-grow-in-utah": { src: "/images/heroes/can-mold-grow-in-utah.webp", alt: "Mold growth on damp drywall in a dark Midvale basement corner" },
-  "resources/basement-flooding-spring-snowmelt-utah": { src: "/images/heroes/basement-flooding-spring-snowmelt-utah.webp", alt: "Spring snowmelt water pooling at a home foundation as a downspout discharges, with melting snow piles and snowy hills behind" },
 };
 
 export const CARD_IMAGE: Record<string, PageImage> = {
@@ -450,7 +414,6 @@ export const CARD_IMAGE: Record<string, PageImage> = {
   "water-damage-repair": { src: "/images/cards/water-damage-repair.webp", alt: "Fresh drywall texture and new white trim being finished in a room" },
   "cottonwood-heights-ut": { src: "/images/cards/cottonwood-heights-ut.webp", alt: "Winding canyon highway with cars through steep rocky autumn slopes in Cottonwood Canyon, Utah" },
   "south-salt-lake-ut": { src: "/images/cards/south-salt-lake-ut.webp", alt: "Apartment blocks and warehouse buildings in South Salt Lake, Utah" },
-  "magna-ut": { src: "/images/cards/magna-ut.webp", alt: "Older brick homes and storefronts on historic Main Street in Magna, Utah" },
 };
 
 export function serviceBySlug(slug: string): Service | undefined {

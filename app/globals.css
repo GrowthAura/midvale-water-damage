@@ -83,10 +83,10 @@ p, li, td, th { font-size: 19px; }
 .main-nav { display: flex; gap: 20px; margin-left: auto; flex-wrap: wrap; }
 .main-nav a { font-size: 18px; text-decoration: none; color: var(--ink); font-weight: 600; white-space: nowrap; /* SEO FIX 1 2026-11-13 (P2-2): nav links were ~30px tall — 48px tap target. */ display: inline-flex; align-items: center; min-height: 48px; }
 .main-nav a:hover { color: var(--copper-dark); }
-/* Services dropdown (2026-11-16, owner: header carries a Services menu
-   with the 6 important services; Areas links to the homepage #areas
-   section). Desktop: absolute panel under the button. Mobile (<=900px):
-   static indented list inside the open menu panel. */
+/* Header dropdowns (2026-12-13 owner docx: Services 16 + Resources 4
+   + Areas 2). Desktop: absolute panel under the button, scrolls when
+   taller than the viewport (16 items x 48px). Mobile (<=900px): static
+   indented list inside the open menu panel, panel itself scrolls. */
 .nav-drop { position: relative; display: inline-flex; align-items: center; }
 .nav-drop-btn {
   font-size: 18px; font-weight: 600; color: var(--ink); background: none; border: 0;
@@ -100,9 +100,13 @@ p, li, td, th { font-size: 19px; }
   background: var(--white); border: 1px solid var(--line); border-radius: 12px;
   box-shadow: 0 12px 24px rgba(14,59,56,.16); padding: 8px 0;
   list-style: none; margin: 0; z-index: 60;
+  max-height: calc(100dvh - 96px); overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .nav-drop-list.open { display: block; }
-.nav-drop-list a { display: flex; align-items: center; min-height: 48px; padding: 6px 20px; white-space: nowrap; }
+/* 2026-12-13: 16-item Services list — 44px rows so the full list fits
+   a 900px-tall viewport without internal scrolling (16x44+16=720). */
+.nav-drop-list a { display: flex; align-items: center; min-height: 44px; padding: 2px 20px; white-space: nowrap; }
 .header-phone {
   font-size: 18px; font-weight: 800; color: var(--white); background: var(--copper-dark);
   text-decoration: none; padding: 10px 20px; border-radius: 12px; white-space: nowrap;
@@ -401,6 +405,38 @@ tbody tr:nth-child(even) { background: var(--mist); }
 .reveal { opacity: 1; }
 
 /* ---------- responsive overrides AFTER base rules ---------- */
+/* 2026-12-13: three-dropdown nav needs ~1150px for one line; below that
+   the header wrapped to two rows (117px sticky). Hamburger takes over
+   at <=1120px (same panel rules as the <=900px block below). */
+@media (max-width: 1120px) {
+  .main-nav { display: none; }
+  .menu-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 48px; height: 48px; margin-left: auto; flex-shrink: 0;
+    background: var(--white); border: 2px solid var(--pine); border-radius: 12px;
+    cursor: pointer;
+  }
+  .menu-btn:focus-visible { outline: 3px solid var(--copper-dark); outline-offset: 2px; }
+  .menu-btn span { display: block; width: 22px; height: 2px; background: var(--pine); position: relative; }
+  .menu-btn span::before, .menu-btn span::after {
+    content: ""; position: absolute; left: 0; width: 22px; height: 2px; background: var(--pine);
+  }
+  .menu-btn span::before { top: -7px; }
+  .menu-btn span::after { top: 7px; }
+  .main-nav.open {
+    display: flex; position: absolute; top: 100%; left: 0; right: 0;
+    background: var(--white); flex-direction: column; flex-wrap: nowrap; gap: 0;
+    padding: 8px 24px 16px; border-bottom: 1px solid var(--line);
+    box-shadow: 0 12px 24px rgba(14,59,56,.16); z-index: 55;
+    max-height: calc(100dvh - 72px); overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .main-nav.open a { padding: 14px 0; }
+  .nav-drop { display: block; }
+  .nav-drop-btn { width: 100%; justify-content: flex-start; padding: 14px 0; }
+  .nav-drop-list { position: static; border: 0; box-shadow: none; padding: 0 0 0 16px; min-width: 0; }
+  .nav-drop-list a { padding: 12px 0; }
+}
 @media (max-width: 900px) {
   .card-grid { grid-template-columns: repeat(2, 1fr); }
   .split { grid-template-columns: 1fr; }
@@ -428,6 +464,10 @@ tbody tr:nth-child(even) { background: var(--mist); }
     background: var(--white); flex-direction: column; flex-wrap: nowrap; gap: 0;
     padding: 8px 24px 16px; border-bottom: 1px solid var(--line);
     box-shadow: 0 12px 24px rgba(14,59,56,.16); z-index: 55;
+    /* 2026-12-13: three dropdowns (16+4+2 items) exceed small viewports;
+       the panel scrolls internally while body scroll stays locked. */
+    max-height: calc(100dvh - 72px); overflow-y: auto;
+    overscroll-behavior: contain;
   }
   .main-nav.open a { padding: 14px 0; }
   /* Services dropdown inside the mobile menu panel: static indented list. */
